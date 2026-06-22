@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>AIMS-NFT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#080810;--sf:#0f0f1a;--sf2:#16162a;--bd:#ffffff12;
+      --ac:#6c5ce7;--ac2:#fd79a8;--ac3:#00cec9;
+      --tx:#eeeef5;--mu:#6b6b8a;--ok:#00b894;--er:#d63031;
+      --r:12px;--fn:'Space Grotesk',sans-serif;--mo:'JetBrains Mono',monospace;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--tx);font-family:var(--fn);min-height:100vh;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,#6c5ce715,transparent 50%),radial-gradient(ellipse at 80% 80%,#fd79a810,transparent 50%);pointer-events:none;z-index:0}
+    .app{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:40px 20px 80px}
+
+    /* Header */
+    .badge{display:inline-flex;align-items:center;gap:7px;background:#6c5ce715;border:1px solid #6c5ce740;border-radius:999px;padding:5px 14px;font-size:11px;font-family:var(--mo);color:var(--ac);letter-spacing:.08em;margin-bottom:20px}
+    .bdot{width:6px;height:6px;border-radius:50%;background:var(--ac3);box-shadow:0 0 6px var(--ac3);animation:blink 2s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+    h1{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:700;line-height:1.15;letter-spacing:-.02em;margin-bottom:10px}
+    h1 em{font-style:normal;background:linear-gradient(120deg,var(--ac),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .sub{color:var(--mu);font-size:14px;line-height:1.7;margin-bottom:32px}
+
+    /* Tabs */
+    .tabs{display:flex;gap:4px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:4px;margin-bottom:24px}
+    .tab{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;color:var(--mu);font-family:var(--fn);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+    .tab.on{background:var(--sf2);color:var(--tx);box-shadow:0 1px 3px #0004}
+    .tab:hover:not(.on){color:var(--tx)}
+    .pnl{display:none}.pnl.on{display:block}
+
+    /* Card */
+    .card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:24px;margin-bottom:16px}
+
+    /* Mode toggle */
+    .modes{display:flex;gap:8px;margin-bottom:20px}
+    .mbtn{flex:1;padding:9px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--mu);font-family:var(--fn);font-size:13px;cursor:pointer;transition:all .2s}
+    .mbtn.on{border-color:var(--ac);color:var(--ac);background:#6c5ce710}
+
+    /* Drop zone */
+    .dz{border:2px dashed var(--bd);border-radius:10px;padding:36px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+    .dz:hover,.dz.over{border-color:var(--ac);background:#6c5ce708}
+    .dz input{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .dicon{font-size:36px;margin-bottom:10px}
+    .dtxt{font-size:14px;color:var(--mu)}.dtxt strong{color:var(--tx)}
+
+    /* URL */
+    .urlrow{display:flex;gap:8px}
+    .urlin{flex:1;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;color:var(--tx);font-family:var(--mo);font-size:13px;outline:none;transition:border-color .2s}
+    .urlin:focus{border-color:var(--ac)}.urlin::placeholder{color:var(--mu)}
+    .urlbtn{padding:12px 18px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--fn);font-size:13px;cursor:pointer;transition:all .2s;white-space:nowrap}
+    .urlbtn:hover{border-color:var(--ac);background:#6c5ce710}.urlbtn:disabled{opacity:.4;cursor:not-allowed}
+    .url-hint{margin-top:8px;font-size:11px;color:var(--mu);line-height:1.6}
+
+    /* Preview */
+    .prev{margin-top:16px;display:none}
+    .prev img{width:100%;max-height:280px;object-fit:cover;border-radius:8px;display:block}
+    .prevmeta{margin-top:8px;font-family:var(--mo);font-size:11px;color:var(--mu);text-align:center}
+
+    /* Field */
+    .fld{margin-top:18px}
+    label{display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);margin-bottom:7px}
+    .inp{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;color:var(--tx);font-family:var(--mo);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}
+    .inp:focus{border-color:var(--ac);box-shadow:0 0 0 3px #6c5ce720}.inp::placeholder{color:var(--mu)}
+
+    /* Mint btn */
+    .mbtn-mint{margin-top:20px;width:100%;padding:15px;background:linear-gradient(135deg,var(--ac),var(--ac2));border:none;border-radius:10px;color:#fff;font-family:var(--fn);font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s,transform .15s}
+    .mbtn-mint:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}.mbtn-mint:disabled{opacity:.35;cursor:not-allowed}
+
+    /* Progress */
+    .prog-card{display:none}
+    .slist{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+    .step{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mu);transition:color .3s}
+    .step.act{color:var(--tx)}.step.don{color:var(--ac3)}.step.err{color:var(--er)}
+    .sico{width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+    .step.act .sico{background:var(--ac);border-color:var(--ac);color:#fff;animation:spin .7s linear infinite}
+    .step.don .sico{background:var(--ac3);border-color:var(--ac3);color:var(--bg)}
+    .step.err .sico{background:var(--er);border-color:var(--er);color:#fff}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .ptrack{height:4px;background:var(--sf2);border-radius:999px;overflow:hidden}
+    .pfill{height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .5s cubic-bezier(.4,0,.2,1);border-radius:999px}
+
+    /* Result */
+    .rcrd{display:none;border-radius:var(--r);padding:22px}
+    .rcrd.ok{background:#00b89408;border:1px solid #00b89440}
+    .rcrd.fail{background:#d6303108;border:1px solid #d6303140}
+    .rttl{font-size:16px;font-weight:600;margin-bottom:16px}
+    .rrow{margin-bottom:12px}
+    .rkey{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);margin-bottom:3px}
+    .rval{font-family:var(--mo);font-size:12px;word-break:break-all}
+    .elink{color:var(--ac3);text-decoration:none;font-family:var(--mo);font-size:12px}.elink:hover{text-decoration:underline}
+
+    /* Gallery */
+    .gempty{text-align:center;padding:60px 20px;color:var(--mu);font-size:14px}
+    .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+    .gi{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s}
+    .gi:hover{border-color:var(--ac);transform:translateY(-2px)}
+    .gimg{width:100%;height:130px;object-fit:cover;display:block;background:var(--sf2)}
+    .gph{width:100%;height:130px;display:flex;align-items:center;justify-content:center;background:var(--sf2);font-size:28px}
+    .ginfo{padding:10px 12px}
+    .gname{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+    .ghash{font-family:var(--mo);font-size:10px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .glink{display:block;margin-top:5px;font-family:var(--mo);font-size:10px;color:var(--ac3);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .gts{font-family:var(--mo);font-size:10px;color:var(--mu);margin-top:3px}
+
+    /* Modal */
+    .ov{display:none;position:fixed;inset:0;background:#000b;z-index:100;align-items:center;justify-content:center;padding:20px}
+    .ov.on{display:flex}
+    .mdl{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);max-width:520px;width:100%;max-height:90vh;overflow-y:auto}
+    .mhdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd)}
+    .mttl{font-size:14px;font-weight:600}
+    .mx{background:none;border:none;color:var(--mu);font-size:20px;cursor:pointer;line-height:1}.mx:hover{color:var(--tx)}
+    .mbody{padding:20px}
+    .mimg{width:100%;max-height:240px;object-fit:cover;border-radius:8px;margin-bottom:16px;display:block}
+    .footer{text-align:center;font-size:11px;color:var(--mu);font-family:var(--mo);margin-top:40px}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="badge"><span class="bdot"></span>LOCAL DOCKER NETWORK</div>
+  <h1>AIMS-<em>NFT</em></h1>
+  <p class="sub">Upload ảnh hoặc dán link → SHA-256 + AI pHash → Pin IPFS → Đúc ERC-721 trên Blockchain Local.</p>
+
+  <div class="tabs">
+    <button class="tab on" type="button" onclick="goTab('mint',this)">✦ Mint NFT</button>
+    <button class="tab" type="button" onclick="goTab('gallery',this)">🖼 Bộ sưu tập</button>
+  </div>
+
+  <div class="pnl on" id="pnl-mint">
+    <div class="card">
+      <div class="modes">
+        <button class="mbtn on" id="mb-up" type="button" onclick="goMode('upload')">📁 Tải file lên</button>
+        <button class="mbtn" id="mb-url" type="button" onclick="goMode('url')">🔗 Dán link ảnh</button>
+      </div>
+
+      <div id="m-upload">
+        <div class="dz" id="dz">
+          <input type="file" id="finp" accept=".jpg,.jpeg,.png,.gif,.webp"/>
+          <div class="dicon">🖼️</div>
+          <p class="dtxt"><strong>Kéo thả ảnh vào đây</strong><br/>hoặc click để chọn (.jpg .png .gif .webp · tối đa 5MB)</p>
+        </div>
+      </div>
+
+      <div id="m-url" style="display:none">
+        <div class="urlrow">
+          <input class="urlin" id="urlin" type="text" placeholder="https://… hoặc link Google Drive"/>
+          <button class="urlbtn" id="urlbtn" type="button" onclick="loadUrl()">Tải ảnh</button>
+        </div>
+        <p class="url-hint">
+          ✅ Link ảnh thông thường (jpg, png…)<br/>
+          ✅ Google Drive: chia sẻ <strong>"Anyone with the link"</strong> → dán link vào<br/>
+          ❌ Link Drive private sẽ không tải được
+        </p>
+      </div>
+
+      <div class="prev" id="prev">
+        <img id="pimg" src="" alt="Preview"/>
+        <p class="prevmeta" id="pmeta"></p>
+      </div>
+
+      <div class="fld">
+        <label>Địa chỉ ví nhận NFT (Ethereum)</label>
+        <input class="inp" type="text" id="addr" placeholder="0xABCDEF…" autocomplete="off" spellcheck="false"/>
+      </div>
+
+      <button class="mbtn-mint" id="mbtn" type="button" disabled onclick="doMint(event)">✦ Mint NFT</button>
+    </div>
+
+    <div class="card prog-card" id="prog-card">
+      <div class="slist">
+        <div class="step" id="s1"><div class="sico">1</div><span>Tính mã Hash SHA-256</span></div>
+        <div class="step" id="s2"><div class="sico">2</div><span>Tải ảnh lên IPFS (Pinata)</span></div>
+        <div class="step" id="s3"><div class="sico">3</div><span>Tạo & pin metadata JSON</span></div>
+        <div class="step" id="s4"><div class="sico">4</div><span>Ký & gửi giao dịch lên local blockchain</span></div>
+        <div class="step" id="s5"><div class="sico">5</div><span>Chờ xác nhận blockchain…</span></div>
+      </div>
+      <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+    </div>
+
+    <div class="rcrd" id="rcrd">
+      <div class="rttl" id="rttl"></div>
+      <div id="rbody"></div>
+    </div>
+  </div>
+
+  <div class="pnl" id="pnl-gallery">
+    <div id="gcont"></div>
+  </div>
+
+  <p class="footer">AIMS-NFT · Local Blockchain · IPFS via Pinata</p>
+</div>
+
+<div class="ov" id="ov" onclick="closeOv(event)">
+  <div class="mdl">
+    <div class="mhdr">
+      <span class="mttl" id="mttl">Chi tiết NFT</span>
+      <button class="mx" type="button" onclick="closeOvDirect()">✕</button>
+    </div>
+    <div class="mbody" id="mbody"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// Tự động nhận diện API URL dựa trên origin của trình duyệt (chạy tốt trên cả localhost lẫn IP khác)
+const API = window.location.origin;
+const GK  = 'nft_gallery_v2';  // bộ khóa quản lý danh sách lưu trữ
+
+let selFile    = null;
+let selUrlFile = null;
+let inputMode  = 'upload';
+
+// Hàm dịch mã ipfs:// thành liên kết HTTP Gateway để hiển thị được trên web
+function getIpfsGatewayUrl(ipfsUri) {
+  if (!ipfsUri) return '';
+  if (ipfsUri.startsWith('ipfs://')) {
+    return 'https://gateway.pinata.cloud/ipfs/' + ipfsUri.replace('ipfs://', '');
+  }
+  return ipfsUri;
+}
+
+// ─── Tabs ───────────────────────────────────────────
+function goTab(name, btn) {
+  document.querySelectorAll('.pnl').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('pnl-' + name).classList.add('on');
+  btn.classList.add('on');
+  if (name === 'gallery') renderGallery();
+}
+
+// ─── Input mode ─────────────────────────────────────
+function goMode(m) {
+  inputMode = m;
+  document.getElementById('m-upload').style.display = m === 'upload' ? 'block' : 'none';
+  document.getElementById('m-url').style.display    = m === 'url'    ? 'block' : 'none';
+  document.getElementById('mb-up').classList.toggle('on',  m === 'upload');
+  document.getElementById('mb-url').classList.toggle('on', m === 'url');
+  selFile = selUrlFile = null;
+  document.getElementById('prev').style.display = 'none';
+  upBtn();
+}
+
+// ─── Load image from URL (via server) ───────────────
+async function loadUrl() {
+  const url = document.getElementById('urlin').value.trim();
+  if (!url) { alert('Vui lòng nhập URL ảnh.'); return; }
+
+  const btn = document.getElementById('urlbtn');
+  btn.textContent = 'Đang tải…'; btn.disabled = true;
+
+  try {
+    const resp = await fetch(`${API}/fetch-image`, {
+      method:  'POST',
+      headers: {'Content-Type': 'application/json'},
+      body:    JSON.stringify({url})
+    });
+
+    const ct = resp.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      throw new Error(`Server lỗi (${resp.status}). Kiểm tra terminal Flask.`);
+    }
+
+    const data = await resp.json();
+    if (!resp.ok || !data.success) throw new Error(data.error || 'Lỗi tải ảnh.');
+
+    // base64 → File object
+    const bin  = atob(data.b64);
+    const arr  = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const blob = new Blob([arr], {type: data.mime});
+    selUrlFile = new File([blob], data.filename, {type: data.mime});
+
+    // Show preview
+    document.getElementById('pimg').src = `data:${data.mime};base64,${data.b64}`;
+    document.getElementById('pmeta').textContent = `${data.filename}  ·  ${(data.size/1024).toFixed(1)} KB`;
+    document.getElementById('prev').style.display = 'block';
+    upBtn();
+  } catch(e) {
+    alert('Lỗi: ' + e.message);
+  } finally {
+    btn.textContent = 'Tải ảnh'; btn.disabled = false;
+  }
+}
+
+// ─── File input ──────────────────────────────────────
+const finp = document.getElementById('finp');
+const dz   = document.getElementById('dz');
+
+finp.addEventListener('change', () => { if (finp.files[0]) handleFile(finp.files[0]); });
+dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', ()=> dz.classList.remove('over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('over');
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+
+function handleFile(f) {
+  const ok = ['image/jpeg','image/png','image/gif','image/webp'];
+  if (!ok.includes(f.type)) { alert('Định dạng không hỗ trợ.'); return; }
+  if (f.size > 5*1024*1024) { alert('File quá lớn (tối đa 5MB).'); return; }
+  selFile = f;
+  const r = new FileReader();
+  r.onload = e => {
+    document.getElementById('pimg').src = e.target.result;
+    document.getElementById('pmeta').textContent = `${f.name}  ·  ${(f.size/1024).toFixed(1)} KB`;
+    document.getElementById('prev').style.display = 'block';
+  };
+  r.readAsDataURL(f);
+  upBtn();
+}
+
+document.getElementById('addr').addEventListener('input', upBtn);
+function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a.trim()); }
+function upBtn() {
+  const hasFile = inputMode === 'upload' ? !!selFile : !!selUrlFile;
+  document.getElementById('mbtn').disabled = !(hasFile && isAddr(document.getElementById('addr').value));
+}
+
+// ─── Steps ───────────────────────────────────────────
+const STEPS = ['s1','s2','s3','s4','s5'];
+const SPRG  = {s1:10, s2:35, s3:55, s4:75, s5:100};
+
+function resetSteps() {
+  STEPS.forEach((id,i) => {
+    const el = document.getElementById(id);
+    el.className = 'step';
+    el.querySelector('.sico').textContent = i+1;
+  });
+  document.getElementById('pfill').style.width = '0%';
+}
+function sAct(id) {
+  const el = document.getElementById(id);
+  el.className = 'step act';
+  el.querySelector('.sico').textContent = '⟳';
+  document.getElementById('pfill').style.width = (SPRG[id]-5) + '%';
+}
+function sDon(id) {
+  const el = document.getElementById(id);
+  el.className = 'step don';
+  el.querySelector('.sico').textContent = '✓';
+  document.getElementById('pfill').style.width = SPRG[id] + '%';
+}
+function sErr(id) {
+  const el = document.getElementById(id);
+  el.className = 'step err';
+  el.querySelector('.sico').textContent = '✕';
+}
+
+// ─── Mint ─────────────────────────────────────────────
+async function doMint(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+
+  const file = inputMode === 'upload' ? selFile : selUrlFile;
+  if (!file) return;
+  const addr = document.getElementById('addr').value.trim();
+  if (!isAddr(addr)) return;
+
+  resetSteps();
+  const rc = document.getElementById('rcrd');
+  rc.style.display = 'none';
+  rc.className = 'rcrd';
+  document.getElementById('prog-card').style.display = 'block';
+  document.getElementById('mbtn').disabled = true;
+  document.getElementById('mbtn').textContent = 'Đang xử lý…';
+
+  const sim = simProg();
+  const fd  = new FormData();
+  fd.append('image', file, file.name);
+  fd.append('recipient', addr);
+
+  try {
+    const resp = await fetch(`${API}/mint`, {method:'POST', body:fd});
+    sim.stop();
+
+    const ct = resp.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      throw new Error(`Server lỗi (${resp.status}). Kiểm tra terminal Flask.`);
+    }
+
+    const data = await resp.json();
+
+    if (!resp.ok || !data.success) {
+      const aid = STEPS.find(id => document.getElementById(id).classList.contains('act'));
+      if (aid) sErr(aid);
+      showRes(false, null, data.detail || data.error || 'Lỗi không xác định.');
+      return;
+    }
+
+    STEPS.forEach(sDon);
+    showRes(true, data);
+    saveGallery(data, file);          // lưu vào bộ nhớ cache local
+    renderGalleryBackground();        // cập nhật số lượng badge
+
+  } catch(err) {
+    sim.stop();
+    const aid = STEPS.find(id => document.getElementById(id).classList.contains('act'));
+    if (aid) sErr(aid);
+    showRes(false, null, err.message);
+  } finally {
+    document.getElementById('mbtn').disabled = false;
+    document.getElementById('mbtn').textContent = '✦ Mint NFT';
+  }
+}
+
+// Giả lập thanh tiến trình cho giao diện UX mượt mà
+function simProg() {
+  const seq = [{id:'s1',d:300},{id:'s2',d:1500},{id:'s3',d:4000},{id:'s4',d:6500},{id:'s5',d:9000}];
+  const T = [];
+  seq.forEach((s,i) => { T.push(setTimeout(()=>{ if(i>0) sDon(seq[i-1].id); sAct(s.id); }, s.d)); });
+  return {stop: ()=> T.forEach(clearTimeout)};
+}
+
+// ─── Result ───────────────────────────────────────────
+function showRes(ok, data, errMsg) {
+  const rc = document.getElementById('rcrd');
+  rc.className = 'rcrd ' + (ok ? 'ok' : 'fail');
+  document.getElementById('rttl').textContent = ok ? '🎉 NFT đã được đúc thành công!' : '❌ Đúc NFT thất bại';
+
+  if (ok && data) {
+    document.getElementById('rbody').innerHTML = `
+      <div class="rrow"><div class="rkey">Transaction Hash</div><div class="rval">${x(data.tx_hash)}</div></div>
+      <div class="rrow"><div class="rkey">Xem Chi Tiết giao dịch</div><a class="elink" href="${x(data.etherscan_url)}" target="_blank" rel="noopener">${x(data.etherscan_url)}</a></div>
+      <div class="rrow"><div class="rkey">SHA-256</div><div class="rval">${x(data.image_hash_sha256||data.image_hash||'')}</div></div>
+      <div class="rrow"><div class="rkey">IPFS Image</div><div class="rval">${x(data.ipfs_image)}</div></div>
+      <div class="rrow"><div class="rkey">Token URI</div><div class="rval">${x(data.token_uri)}</div></div>
+      <div class="rrow"><div class="rkey">Người nhận</div><div class="rval">${x(data.recipient)}</div></div>`;
+  } else {
+    document.getElementById('rbody').innerHTML =
+      `<div class="rrow"><div class="rval">${x(errMsg||'Lỗi không xác định.')}</div></div>`;
+  }
+
+  rc.style.display = 'block';
+  rc.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ─── Gallery persistence ──────────────────────────────
+function getList() {
+  try { return JSON.parse(localStorage.getItem(GK) || '[]'); }
+  catch { return []; }
+}
+function setList(list) {
+  try { localStorage.setItem(GK, JSON.stringify(list)); } catch(e) { console.warn('localStorage full', e); }
+}
+
+function saveGallery(data, file) {
+  const r = new FileReader();
+  r.onload = e => {
+    const list = getList();
+    list.unshift({
+      id:   Date.now(),
+      name: file.name,
+      b64:  e.target.result,          
+      tx:   data.tx_hash,
+      eth:  data.etherscan_url,
+      sha:  data.image_hash_sha256 || data.image_hash || '',
+      ipfs: data.ipfs_image,
+      uri:  data.token_uri,
+      to:   data.recipient,
+      ts:   new Date().toLocaleString('vi-VN'),
+    });
+    if (list.length > 50) list.length = 50;
+    setList(list);
+  };
+  r.readAsDataURL(file);
+}
+
+function renderGalleryBackground() {
+  const cnt = getList().length;
+  document.querySelector('.tab:nth-child(2)').textContent = `🖼 Bộ sưu tập${cnt ? ` (${cnt})` : ''}`;
+}
+
+// ─── Render gallery ───────────────────────────────────
+async function renderGallery() {
+  const cont = document.getElementById('gcont');
+  cont.innerHTML = '<div class="gempty">Đang tải…</div>';
+
+  try {
+    const resp = await fetch(`${API}/gallery`);
+    const data = await resp.json();
+    const list = data.items || [];
+
+    // Cập nhật số lượng trên Tab badge
+    document.querySelector('.tab:nth-child(2)').textContent =
+      `🖼 Bộ sưu tập${list.length ? ` (${list.length})` : ''}`;
+
+    if (!list.length) {
+      cont.innerHTML = '<div class="gempty">Chưa có NFT nào.<br/>Hãy mint NFT đầu tiên!</div>';
+      return;
+    }
+
+    // Chuyển đổi mã ipfs:// sang HTTP gateway URL để hiển thị trực tiếp ảnh thật
+    cont.innerHTML = `<div class="ggrid">${list.map((item, i) => {
+      const httpImgUrl = getIpfsGatewayUrl(item.ipfs_image);
+      return `
+      <div class="gi" onclick='openMdlData(${i})' data-idx="${i}">
+        ${httpImgUrl 
+          ? `<img class="gimg" src="${httpImgUrl}" alt="${x(item.filename)}" loading="lazy"/>`
+          : `<div class="gph">🖼️</div>`
+        }
+        <div class="ginfo">
+          <div class="gname">${x(item.filename||'NFT')}</div>
+          <div class="ghash">${x((item.sha256||'').substring(0,16))}…</div>
+          <div class="gts">${x(item.timestamp ? new Date(item.timestamp).toLocaleString('vi-VN') : '')}</div>
+          <a class="glink" href="${x(item.etherscan)}" target="_blank" rel="noopener"
+             onclick="event.stopPropagation()">Xem chi tiết ↗</a>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+
+    window._galleryData = list;
+
+  } catch(e) {
+    cont.innerHTML = `<div class="gempty">Lỗi tải gallery: ${x(e.message)}</div>`;
+  }
+}
+
+// Hiển thị dữ liệu chi tiết khi bấm mở Modal
+function openMdlData(idx) {
+  const item = (window._galleryData || [])[idx];
+  if (!item) return;
+  
+  const httpImgUrl = getIpfsGatewayUrl(item.ipfs_image);
+  
+  document.getElementById('mttl').textContent = item.filename || 'NFT';
+  document.getElementById('mbody').innerHTML = `
+    ${httpImgUrl ? `<img class="mimg" src="${httpImgUrl}" alt="NFT Preview"/>` : ''}
+    <div class="rrow"><div class="rkey">Thời gian mint</div>
+      <div class="rval">${x(item.timestamp ? new Date(item.timestamp).toLocaleString('vi-VN') : '')}</div></div>
+    <div class="rrow"><div class="rkey">Transaction Hash</div><div class="rval">${x(item.tx_hash)}</div></div>
+    <div class="rrow"><div class="rkey">Blockchain Info</div>
+      <a class="elink" href="${x(item.etherscan)}" target="_blank" rel="noopener">${x(item.etherscan)}</a></div>
+    <div class="rrow"><div class="rkey">SHA-256</div><div class="rval">${x(item.sha256)}</div></div>
+    <div class="rrow"><div class="rkey">IPFS Image</div><div class="rval">${x(item.ipfs_image)}</div></div>
+    <div class="rrow"><div class="rkey">Token URI</div><div class="rval">${x(item.token_uri)}</div></div>
+    <div class="rrow"><div class="rkey">Người nhận</div><div class="rval">${x(item.recipient)}</div></div>`;
+  
+  document.getElementById('ov').classList.add('on');
+}
+
+// ─── Modal Close ──────────────────────────────────────
+function closeOv(e) { if (e.target === document.getElementById('ov')) closeOvDirect(); }
+function closeOvDirect() { document.getElementById('ov').classList.remove('on'); }
+
+// ─── XSS escape ──────────────────────────────────────
+function x(s) {
+  return String(s||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── Init ─────────────────────────────────────────────
+(function init() {
+  const cnt = getList().length;
+  if (cnt) document.querySelector('.tab:nth-child(2)').textContent = `🖼 Bộ sưu tập (${cnt})`;
+})();
+</script>
+</body>
+</html>

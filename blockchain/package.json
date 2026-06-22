@@ -1,0 +1,19 @@
+{
+  "name": "aims-nft-blockchain-local",
+  "version": "1.0.0",
+  "description": "Local blockchain and smart contract deployment environment",
+  "main": "index.js",
+  "scripts": {
+    "compile": "npx hardhat compile",
+    "deploy": "npx hardhat run scripts/deploy.js --network localhost"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^4.9.3",
+    "ganache": "^7.9.1"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "dotenv": "^16.3.1",
+    "hardhat": "^2.19.1"
+  }
+}

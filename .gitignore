@@ -1,0 +1,30 @@
+# IDEs and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# Environments
+.env
+
+# Shared state and DBs (sensitive & local only)
+shared/ganache_db/
+shared/deployment.json
+shared/ImageNFT.abi.json
+shared/minted_hashes.json
+
+# Node modules (local compilation)
+blockchain/node_modules/
+node_modules/
+
+# Hardhat/Ganache artifacts
+blockchain/artifacts/
+blockchain/cache/
+
+# Python cache
+backend/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/

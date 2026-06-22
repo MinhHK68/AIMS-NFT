@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  blockchain:
+    build:
+      context: ./blockchain
+      dockerfile: Dockerfile
+    container_name: aims-nft-blockchain-node
+    ports:
+      - "8545:8545"
+    volumes:
+      - ./shared:/shared
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: aims-nft-backend-server
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./shared:/shared
+    env_file:
+      - .env
+    environment:
+      - SEPOLIA_RPC_URL=http://blockchain:8545
+      - CONTRACT_ABI_PATH=/shared/ImageNFT.abi.json
+    depends_on:
+      - blockchain
+    restart: unless-stopped
+
+volumes:
+  shared:
